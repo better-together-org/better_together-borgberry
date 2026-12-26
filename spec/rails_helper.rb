@@ -1,19 +1,14 @@
 # frozen_string_literal: true
 
-better_together_path = ENV.fetch(
-  'BETTER_TOGETHER_PATH',
-  File.expand_path('../../community-engine-rails', __dir__)
-)
+# Community Engine's own spec setup (dummy app, factories, helpers) comes from the pinned better_together checkout
+# that Bundler resolves, so the specs always run against the CE commit in Gemfile.lock. CE's dummy app calls
+# Bundler.require, which loads this gem's engine before the app initializes.
+better_together_path = Gem.loaded_specs.fetch('better_together').full_gem_path
 
 $LOAD_PATH.unshift(File.expand_path('spec', better_together_path))
 require File.expand_path('spec/rails_helper', better_together_path)
 require 'better_together/borgberry'
 
-# This gem's factories live under its own spec/factories/, which the host
-# app's FactoryBot config (rooted at the host's Rails.root) never scans.
-# Require them directly rather than going through
-# FactoryBot.definition_file_paths + FactoryBot.reload — reload does a full
-# reset and re-derives its file list, which can race with factory_bot_rails'
-# own default-path registration and wipe out the host app's own factories.
-borgberry_factories_path = File.expand_path('factories', __dir__)
-Dir[File.join(borgberry_factories_path, '**', '*.rb')].each { |f| require f }
+# This gem's factories live under its own spec/factories/, which CE's FactoryBot config never scans. Require them
+# directly: FactoryBot.reload would re-derive the file list and can wipe out CE's own factories.
+Dir[File.join(__dir__, 'factories', '**', '*.rb')].each { |f| require f }
