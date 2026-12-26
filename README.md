@@ -67,3 +67,13 @@ BETTER_TOGETHER_PATH=/path/to/community-engine-rails bundle exec rspec
 C3 balances have no effect on voting weight. One-member-one-vote is a firm architectural decision —
 community economic participation (Tree Seeds) is deliberately separated from democratic participation.
 See `docs/c3/04-regulatory-considerations.md`.
+
+## Running the specs
+
+The specs boot Community Engine's dummy app at the commit pinned by `CE_REF` in the `Gemfile`:
+
+```bash
+bin/dc build test
+bin/dc-setup                        # create the test database (once)
+bin/dc-run bundle exec rspec spec
+```
